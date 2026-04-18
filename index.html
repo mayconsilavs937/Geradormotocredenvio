@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MotoCred - Gerador de Contrato de Compra e Venda</title>
+  <meta name="description" content="Gerador de contrato de compra e venda - MotoCred. Preencha os dados do cliente, capture assinaturas e gere um PDF profissional." />
+  <style>
+    :root{--brand:#0b6b6a;--accent:#c6863a;--muted:#6b6f76;--bg:#f6f7f8;--card:#ffffff;--maxw:980px}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    body{margin:0;background:linear-gradient(180deg,#f8fafb,#eef2f5);color:#1f2933}
+    .wrap{max-width:var(--maxw);margin:28px auto;padding:18px}
+    header{display:flex;gap:18px;align-items:center}
+    .logo{width:120px;height:120px;border-radius:14px;background:linear-gradient(180deg,rgba(11,107,106,0.06),rgba(198,134,58,0.03));display:flex;align-items:center;justify-content:center;padding:8px}
+    .logo img{max-width:100%;height:auto}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 8px 30px rgba(17,24,39,0.06)}
+    label{display:block;font-size:13px;color:#374151;margin-bottom:6px}
+    input[type=text],input[type=date],input[type=tel],textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e8eb;background:white}
+    .row{display:flex;gap:10px}
+    .small{width:120px}
+    .muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:10px;margin-top:12px}
+    .btn{border:0;padding:12px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--brand),var(--accent));color:white}
+    .btn-ghost{background:transparent;border:1px solid #e6e8eb}
+
+    /* Contract preview area */
+    .preview{overflow:auto;max-height:760px;padding:12px}
+    #contract{width:210mm;min-height:297mm;background:white;padding:28px;margin:0 auto;border:1px solid #f0f0f0;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    .contract-head{display:flex;align-items:center;gap:14px}
+    .company{font-weight:800;font-size:18px;color:var(--brand)}
+    .contract-section{margin-top:20px;}
+    .two-col{display:flex;gap:18px}
+    .sig-box{border:1px dashed #e6e6e6;padding:8px;border-radius:6px;text-align:center}
+    canvas{width:100%;height:120px;border-radius:6px;background:transparent}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.logo{width:80px;height:80px}.preview{max-height:420px}}
+  .tooltip-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tooltip-btn::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%; /* Position above the button */
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    z-index: 10;
+}
+
+.tooltip-btn:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+h2, h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 20px;
+}
+
+h3 {
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo card">
+        <!-- Owner can replace logo.png with company logo -->
+        <img src="data:image/png;base64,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" alt="MotoCred" style="max-width:100%">
+      </div>
+      <div>
+        <h1>MotoCred — Gerador de Contrato de Compra e Venda</h1>
+        <p class="lead">Preencha os dados do cliente e do veículo. Capture assinaturas eletrônicas e gere um PDF pronto para impressão.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>Dados do Cliente</h3>
+          <div style="display:grid;gap:8px;margin-top:8px">
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Nome completo</label>
+    <button class="tooltip-btn" data-tooltip="Preencha o nome completo do cliente como registrado no CPF.">?</button>
+</div>
+            <input id="cliente_nome" type="text" placeholder="Nome do comprador">
+
+            <div class="row">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>CPF / CNPJ</label>
+    <button class="tooltip-btn" data-tooltip="Insira o CPF para pessoa física ou CNPJ para pessoa jurídica.">?</button>
+</div>
+                <input id="cliente_cpf" type="text" placeholder="000.000.000-00">
+              </div>
+              <div style="width:180px">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>Telefone</label>
+    <button class="tooltip-btn" data-tooltip="Número de telefone do cliente com DDD.">?</button>
+</div>
+                <input id="cliente_tel" type="tel" placeholder="(11) 9xxxx-xxxx">
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Endereço</label>
+    <button class="tooltip-btn" data-tooltip="Endereço completo do cliente, incluindo rua, número, bairro, cidade e CEP.">?</button>
+</div>
+            <input id="cliente_end" type="text" placeholder="Rua, número, bairro, cidade - UF">
+
+            <h3>Dados do veículo</h3>
+            <div class="row">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>Marca / Modelo</label>
+    <button class="tooltip-btn" data-tooltip="Marca e modelo do veículo.">?</button>
+</div>
+                <input id="veic_modelo" type="text" placeholder="Ex: Honda CG 125">
+              </div>
+              <div style="width:120px">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>Ano</label>
+    <button class="tooltip-btn" data-tooltip="Ano de fabricação do veículo.">?</button>
+</div>
+                <input id="veic_ano" type="text" placeholder="2020">
+              </div>
+            </div>
+            <div class="row">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>Placa</label>
+    <button class="tooltip-btn" data-tooltip="Placa do veículo.">?</button>
+</div>
+                <input id="veic_placa" type="text" placeholder="AAA0A00">
+              </div>
+              <div style="width:180px">
+                <div style="display:flex;align-items:center;gap:4px">
+    <label>Valor (R$)</label>
+    <button class="tooltip-btn" data-tooltip="Valor de venda do veículo.">?</button>
+</div>
+                <input id="valor" type="text" placeholder="3500.00">
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Data da venda</label>
+    <button class="tooltip-btn" data-tooltip="Data em que a venda foi realizada.">?</button>
+</div>
+            <input id="data_venda" type="date">
+
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Observações / condições</label>
+    <button class="tooltip-btn" data-tooltip="Quaisquer observações adicionais ou condições especiais da venda.">?</button>
+</div>
+            <textarea id="obs" rows="3" placeholder="Ex: pagamento à vista, garantia, etc."></textarea>
+
+            <h3>Dados da Empresa (preencha ou edite)</h3>
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Nome da empresa / proprietário</label>
+    <button class="tooltip-btn" data-tooltip="Nome da empresa ou do proprietário da loja.">?</button>
+</div>
+            <input id="empresa_nome" type="text" value="MotoCred Veículos - CNPJ: 55.399.053/0001-19">
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Endereço (empresa)</label>
+    <button class="tooltip-btn" data-tooltip="Endereço completo da loja.">?</button>
+</div>
+            <input id="empresa_end" type="text" value="AV NEVALDO ROCHA 2615, Alecrim, 59032-445">
+            <div style="display:flex;align-items:center;gap:4px">
+    <label>Telefone (empresa)</label>
+    <button class="tooltip-btn" data-tooltip="Telefone de contato da loja.">?</button>
+</div>
+            <input id="empresa_tel" type="text" value="(11) 95555-5555">
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="btnFill">Preencher contrato</button>
+            <button class="btn btn-ghost" id="btnClear">Limpar formulário</button>
+            <button class="btn btn-ghost" id="btnSaveClient">Salvar cliente (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Assinaturas</h3>
+          <div style="display:grid;gap:10px">
+            <div>
+              <label>Assinatura do comprador</label>
+              <div class="sig-box"><canvas id="sigComprador"></canvas></div>
+              <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
+                <button class="btn btn-ghost" id="clearComprador">Limpar</button>
+                <button class="btn btn-ghost" id="undoComprador">Desfazer</button>
+                <label class="btn btn-ghost" style="cursor:pointer;margin-bottom:0;display:flex;align-items:center;gap:4px">
+                  <span>📂 Upload</span>
+                  <input type="file" id="uploadComprador" accept="image/png, image/jpeg, image/svg+xml" style="display:none">
+                </label>
+                <span id="statusComprador" class="muted" style="font-size:11px"></span>
+              </div>
+            </div>
+            <div>
+              <label>Assinatura do vendedor / representante</label>
+              <div class="sig-box"><canvas id="sigVendedor"></canvas></div>
+              <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
+                <button class="btn btn-ghost" id="clearVendedor">Limpar</button>
+                <button class="btn btn-ghost" id="undoVendedor">Desfazer</button>
+                <label class="btn btn-ghost" style="cursor:pointer;margin-bottom:0;display:flex;align-items:center;gap:4px">
+                  <span>📂 Upload</span>
+                  <input type="file" id="uploadVendedor" accept="image/png, image/jpeg, image/svg+xml" style="display:none">
+                </label>
+                <span id="statusVendedor" class="muted" style="font-size:11px"></span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">Dica: assine usando o mouse (desktop) ou o dedo / caneta (celular). As assinaturas serão inseridas no PDF.</div>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="card preview">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3>Pré-visualização do contrato</h3>
+            <div class="muted">PDF profissional pronto para assinatura</div>
+          </div>
+
+          <div id="contract" class="contract" aria-live="polite">
+            <div class="contract-head">
+              <img src="data:image/png;base64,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" alt="MotoCred" style="max-width:100px; margin-bottom: 10px;">
+              <div>
+                <div class="company" id="contr_empresa">MotoCred Veículos</div>
+                <div class="small-muted" id="contr_end">Rua Exemplo, 123 - Cidade - UF</div>
+                <div class="small-muted" id="contr_tel">Tel: (11) 95555-5555</div>
+              </div>
+            </div>
+
+            <div class="contract-section">
+              <h2 style="margin:6px 0; text-align:center; font-size:16px; text-transform:uppercase;">Contrato Particular de Compra e Venda de Veículo Elétrico</h2>
+              <p class="small-muted" style="text-align:justify; margin-top:10px;">
+                Pelo presente instrumento particular de compra e venda, as partes abaixo identificadas ajustam e contratam o que segue:
+              </p>
+
+              <!-- Cláusula 1: As Partes -->
+              <div class="contract-section" style="border:1px solid #eee; padding:10px; border-radius:4px; margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:bold; margin-bottom:4px; text-transform:uppercase;">1. Das Partes</div>
+                <div class="two-col">
+                  <div style="flex:1">
+                    <strong style="font-size:12px;">VENDEDORA:</strong>
+                    <div id="c_vendedor" style="font-weight:bold;">MotoCred Veículos</div>
+                    <div id="c_vend_end" class="small-muted" style="font-size:11px;">Rua Exemplo, 123 - Cidade - UF</div>
+                  </div>
+                  <div style="flex:1">
+                    <strong style="font-size:12px;">COMPRADOR(A):</strong>
+                    <div id="c_comprador" style="font-weight:bold;">[Nome do comprador]</div>
+                    <div id="c_compr_cpf" class="small-muted" style="font-size:11px;">CPF/CNPJ: [CPF]</div>
+                    <div id="c_compr_end" class="small-muted" style="font-size:11px;">[Endereço do comprador]</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cláusula 2: Do Objeto -->
+              <div class="contract-section" style="border:1px solid #eee; padding:10px; border-radius:4px; margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:bold; margin-bottom:4px; text-transform:uppercase;">2. Do Objeto</div>
+                <div style="font-size:12px;">
+                  A VENDEDORA vende ao(à) COMPRADOR(A) o veículo elétrico abaixo descrito, livre e desembaraçado de quaisquer ônus:
+                </div>
+                <div id="c_veiculo" style="margin-top:5px; font-weight:bold; background:#f9f9f9; padding:5px; border-radius:4px;">
+                  [Marca/Modelo] — Ano: [Ano] — Placa: [Placa]
+                </div>
+              </div>
+
+              <!-- Cláusula 3: Do Preço -->
+              <div class="contract-section" style="border:1px solid #eee; padding:10px; border-radius:4px; margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:bold; margin-bottom:4px; text-transform:uppercase;">3. Do Preço e Pagamento</div>
+                <div class="two-col" style="align-items:center;">
+                  <div style="font-size:12px;">Pela compra e venda do veículo, o(a) COMPRADOR(A) pagará a importância de:</div>
+                  <div id="c_valor" style="font-size:16px; font-weight:800; color:var(--brand);">R$ [valor]</div>
+                </div>
+                <div style="margin-top:5px; font-size:11px; color:#555;">
+                  <strong>Condições/Forma de Pagamento:</strong>
+                  <span id="c_obs">[Observações]</span>
+                </div>
+              </div>
+
+              <!-- Cláusula 4: Da Entrega e Garantia -->
+              <div class="contract-section" style="margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:bold; text-transform:uppercase;">4. Da Entrega e Garantia</div>
+                <p style="font-size:11px; text-align:justify; margin:4px 0;">
+                  <strong>4.1.</strong> O(A) COMPRADOR(A) declara, neste ato, receber o veículo objeto deste contrato em perfeito estado de conservação, funcionamento e limpeza, tendo vistoriado o mesmo e aceito suas condições.
+                </p>
+                <p style="font-size:11px; text-align:justify; margin:4px 0;">
+                  <strong>4.2.</strong> A VENDEDORA oferece garantia legal de 90 (noventa) dias para o motor e bateria do veículo elétrico, nos termos do Código de Defesa do Consumidor, contados a partir da data de entrega. A garantia não cobre mau uso, acidentes ou desgaste natural de peças (pneus, pastilhas, etc.).
+                </p>
+              </div>
+
+              <!-- Cláusula 5: Disposições Finais -->
+              <div class="contract-section" style="margin-bottom:15px;">
+                <div style="font-size:12px; font-weight:bold; text-transform:uppercase;">5. Disposições Finais</div>
+                <p style="font-size:11px; text-align:justify; margin:4px 0;">
+                  <strong>5.1.</strong> O veículo é entregue com todos os equipamentos obrigatórios exigidos por lei.
+                </p>
+                <p style="font-size:11px; text-align:justify; margin:4px 0;">
+                  <strong>5.2.</strong> O(A) COMPRADOR(A) assume, a partir desta data, total responsabilidade civil e criminal pelo uso do veículo, bem como por multas e infrações que venham a ser cometidas.
+                </p>
+              </div>
+
+              <div class="contract-section" style="margin-top:20px; border-top:2px solid #eee; padding-top:15px;">
+                <div style="display:flex;gap:18px;align-items:flex-start">
+                  <div style="flex:1; text-align:center;">
+                    <div id="imgComprador" style="height:100px;border-bottom:1px solid #333;display:flex;align-items:center;justify-content:center;margin-bottom:5px;"></div>
+                    <div class="small-muted" style="font-size:11px;">Assinatura do(a) Comprador(a)</div>
+                  </div>
+                  <div style="flex:1; text-align:center;">
+                    <div id="imgVendedor" style="height:100px;border-bottom:1px solid #333;display:flex;align-items:center;justify-content:center;margin-bottom:5px;"></div>
+                    <div class="small-muted" style="font-size:11px;">Assinatura da Vendedora (MotoCred)</div>
+                  </div>
+                </div>
+
+                <div style="margin-top:15px; text-align:center; font-size:11px; font-style:italic;">
+                  E por estarem assim justos e contratados, assinam o presente instrumento.
+                </div>
+                <div style="margin-top:5px; text-align:center; font-size:11px; color:var(--muted)">
+                  Local e Data: <span id="c_data">[data]</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+            <button class="btn btn-ghost" id="btnPreview">Atualizar pré-visualização</button>
+            <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <footer>Documento gerado por MotoCred. Verifique sempre os dados antes de assinar. Uso responsável.</footer>
+  </div>
+
+  <!-- External libraries (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/5.1.1/signature_pad.umd.min.js"></script>
+
+  <script>
+    // Helper: format currency
+    function formatCurrency(v){
+      try{v = v.toString().replace(/[^0-9.,]/g,'').replace(',','.');
+        let n = parseFloat(v);
+        if(isNaN(n)) return 'R$ 0,00';
+        return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      }catch(e){return v}
+    }
+
+    // Initialize signature pads
+    function initSignature(id){
+      const canvas = document.getElementById(id);
+      // set size based on CSS pixels & devicePixelRatio
+      function resize(){
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = 120 * ratio; // fixed height
+        canvas.getContext('2d').scale(ratio, ratio);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      const pad = new SignaturePad(canvas, {penColor:'#111',minWidth:0.8,maxWidth:2.5});
+      return {pad,canvas,resize};
+    }
+
+    const compr = initSignature('sigComprador');
+    const vend = initSignature('sigVendedor');
+
+    let uploadedSigComprador = null;
+    let uploadedSigVendedor = null;
+
+    function handleFileUpload(e, setStatus, setVal) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const validTypes = ['image/png', 'image/jpeg', 'image/svg+xml'];
+      if (!validTypes.includes(file.type)) {
+        alert('Formato inválido. Use PNG, JPG ou SVG.');
+        e.target.value = '';
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) { // 2MB
+        alert('Imagem muito grande. Máximo 2MB.');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        setVal(evt.target.result);
+        setStatus('Imagem carregada!');
+        fillContract();
+      };
+      reader.onerror = () => {
+        alert('Erro ao ler arquivo.');
+        e.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('uploadComprador').addEventListener('change', (e) => {
+      handleFileUpload(e, (msg) => document.getElementById('statusComprador').textContent = msg, (val) => uploadedSigComprador = val);
+    });
+
+    document.getElementById('uploadVendedor').addEventListener('change', (e) => {
+      handleFileUpload(e, (msg) => document.getElementById('statusVendedor').textContent = msg, (val) => uploadedSigVendedor = val);
+    });
+
+    document.getElementById('clearComprador').addEventListener('click', ()=>{
+      compr.pad.clear();
+      uploadedSigComprador = null;
+      document.getElementById('uploadComprador').value = '';
+      document.getElementById('statusComprador').textContent = '';
+      fillContract();
+    });
+    document.getElementById('undoComprador').addEventListener('click', ()=>compr.pad.undo());
+
+    document.getElementById('clearVendedor').addEventListener('click', ()=>{
+      vend.pad.clear();
+      uploadedSigVendedor = null;
+      document.getElementById('uploadVendedor').value = '';
+      document.getElementById('statusVendedor').textContent = '';
+      fillContract();
+    });
+    document.getElementById('undoVendedor').addEventListener('click', ()=>vend.pad.undo());
+
+    function fillContract(){
+      const nome = document.getElementById('cliente_nome').value || '[Nome do comprador]';
+      const cpf = document.getElementById('cliente_cpf').value || '[CPF]';
+      const tel = document.getElementById('cliente_tel').value || '';
+      const end = document.getElementById('cliente_end').value || '[Endereço do comprador]';
+      const modelo = document.getElementById('veic_modelo').value || '[Marca/Modelo]';
+      const ano = document.getElementById('veic_ano').value || '[Ano]';
+      const placa = document.getElementById('veic_placa').value || '[Placa]';
+      const valor = formatCurrency(document.getElementById('valor').value || '0');
+      const data = document.getElementById('data_venda').value || new Date().toISOString().slice(0,10);
+      const obs = document.getElementById('obs').value || 'Sem observações.';
+
+      document.getElementById('c_comprador').textContent = nome;
+      document.getElementById('c_compr_cpf').textContent = 'CPF/CNPJ: ' + cpf;
+      document.getElementById('c_compr_end').textContent = end + (tel ? ' — Tel: ' + tel : '');
+      document.getElementById('c_veiculo').textContent = modelo + ' — Ano: ' + ano + ' — Placa: ' + placa;
+      document.getElementById('c_valor').textContent = valor;
+      document.getElementById('c_obs').textContent = obs;
+      document.getElementById('c_data').textContent = new Date(data).toLocaleDateString('pt-BR');
+
+      // company fields
+      const en = document.getElementById('empresa_nome').value || 'MotoCred Veículos';
+      const ee = document.getElementById('empresa_end').value || ''; // Get company address
+      const et = document.getElementById('empresa_tel').value || ''; // Get company phone
+
+      document.getElementById('contr_empresa').textContent = en;
+      document.getElementById('c_vendedor').textContent = en;
+      document.getElementById('contr_end').textContent = ee; // Use company address
+      document.getElementById('contr_tel').textContent = 'Tel: ' + et; // Use company phone
+      document.getElementById('c_vend_end').textContent = ee; // Also set for c_vend_end
+
+      // signatures: show thumbnails in preview
+      const imgCompr = document.getElementById('imgComprador');
+      const imgVend = document.getElementById('imgVendedor');
+      imgCompr.innerHTML = '';
+      imgVend.innerHTML = '';
+
+      if(uploadedSigComprador){
+        const im = document.createElement('img'); im.src = uploadedSigComprador; im.style.maxHeight='100%'; im.style.maxWidth='100%'; imgCompr.appendChild(im);
+      }else if(!compr.pad.isEmpty()){
+        const url = compr.pad.toDataURL('image/png');
+        const im = document.createElement('img'); im.src = url; im.style.maxHeight='100%'; im.style.maxWidth='100%'; imgCompr.appendChild(im);
+      }else{imgCompr.innerHTML = '<div class="small-muted">(sem assinatura)</div>'}
+
+      if(uploadedSigVendedor){
+        const im2 = document.createElement('img'); im2.src = uploadedSigVendedor; im2.style.maxHeight='100%'; im2.style.maxWidth='100%'; imgVend.appendChild(im2);
+      }else if(!vend.pad.isEmpty()){
+        const url2 = vend.pad.toDataURL('image/png');
+        const im2 = document.createElement('img'); im2.src = url2; im2.style.maxHeight='100%'; im2.style.maxWidth='100%'; imgVend.appendChild(im2);
+      }else{imgVend.innerHTML = '<div class="small-muted">(sem assinatura)</div>'}
+    }
+
+    document.getElementById('btnFill').addEventListener('click', ()=>{fillContract();alert('Contrato preenchido. Verifique a pré-visualização antes de gerar o PDF.');});
+    document.getElementById('btnPreview').addEventListener('click', fillContract);
+
+    document.getElementById('btnClear').addEventListener('click', ()=>{
+      if(!confirm('Limpar todos os campos?')) return;
+      document.querySelectorAll('input[type=text],input[type=tel],textarea').forEach(i=>i.value='');
+      compr.pad.clear(); vend.pad.clear();
+      uploadedSigComprador = null; uploadedSigVendedor = null;
+      document.getElementById('uploadComprador').value = '';
+      document.getElementById('uploadVendedor').value = '';
+      document.getElementById('statusComprador').textContent = '';
+      document.getElementById('statusVendedor').textContent = '';
+      fillContract();
+    });
+
+    // Save client simple CSV (download)
+    document.getElementById('btnSaveClient').addEventListener('click', ()=>{
+      const nome = document.getElementById('cliente_nome').value || '';
+      const cpf = document.getElementById('cliente_cpf').value || '';
+      const tel = document.getElementById('cliente_tel').value || '';
+      const end = document.getElementById('cliente_end').value || '';
+      const row = [nome,cpf,tel,end].map(v=>'"'+(v.replaceAll('"','""'))+'"').join(',');
+      const csv = 'nome,cpf,telefone,endereco\n' + row;
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = (nome||'cliente') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Generate PDF using html2canvas + jsPDF
+    document.getElementById('btnPdf').addEventListener('click', async ()=>{
+      fillContract();
+      const btn = document.getElementById('btnPdf');
+      const contractEl = document.getElementById('contract');
+
+      btn.disabled = true; btn.textContent='Gerando...';
+      try{
+        // scale for high-res
+        const originalWidth = contractEl.clientWidth;
+        const scale = 2; // increase for better quality
+        const cloned = contractEl.cloneNode(true);
+        cloned.style.transform = 'scale('+scale+')';
+        cloned.style.transformOrigin = 'top left';
+        cloned.style.width = originalWidth + 'px';
+
+        const wrapper = document.createElement('div'); wrapper.style.position='fixed'; wrapper.style.left='-9999px'; wrapper.appendChild(cloned); document.body.appendChild(wrapper);
+
+        const canvas = await html2canvas(cloned, {scale:2, backgroundColor:'#ffffff'});
+        document.body.removeChild(wrapper);
+
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+        
+        pdf.setProperties({
+          title: 'Contrato de Compra e Venda',
+          subject: 'Venda de veículo - MotoCred',
+          author: 'MotoCred Generator',
+          keywords: 'contrato, veículo, venda, assinatura digital',
+          creator: 'MotoCred'
+        });
+
+        // A4 dimensions in px at 96dpi: but we will compute ratio using canvas
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+
+        // compute image size in mm
+        const imgProps = {width: canvas.width, height: canvas.height};
+        const imgWidthMM = pdfWidth;
+
+        // If image taller than page, we will split into multiple pages
+        let position = 0;
+        const pageCanvas = document.createElement('canvas');
+        const pageCtx = pageCanvas.getContext('2d');
+
+        // while there's remaining content
+        while (position < imgProps.height) {
+          const sliceHeight = Math.min(imgProps.height - position, Math.floor(imgProps.width * (pdfHeight / pdfWidth)));
+          pageCanvas.width = imgProps.width;
+          pageCanvas.height = sliceHeight;
+          pageCtx.clearRect(0,0,pageCanvas.width,pageCanvas.height);
+          pageCtx.drawImage(canvas, 0, position, imgProps.width, sliceHeight, 0, 0, imgProps.width, sliceHeight);
+          const imgSlice = pageCanvas.toDataURL('image/png');
+          if(position>0) pdf.addPage();
+          pdf.addImage(imgSlice, 'PNG', 0, 0, imgWidthMM, (sliceHeight * imgWidthMM)/imgProps.width );
+          position += sliceHeight;
+        }
+
+        const nomeCliente = (document.getElementById('cliente_nome').value || 'cliente').replaceAll(' ','_');
+        pdf.save('contrato_compra_venda_'+nomeCliente+'.pdf');
+        alert('PDF gerado com sucesso!');
+      }catch(err){
+        console.error(err); alert('Erro ao gerar PDF: ' + err.message);
+      }finally{
+        btn.disabled = false; btn.textContent='Gerar PDF';
+      }
+    });
+
+    // initial fill
+    fillContract();
+
+    // Simple diagnostics / self-test
+    window.runDiagnostics = function(){
+      console.log('--- MotoCred Diagnostics ---');
+      const checks = [
+        {name: 'jsPDF loaded', check: ()=> window.jspdf && window.jspdf.jsPDF},
+        {name: 'html2canvas loaded', check: ()=> typeof html2canvas === 'function'},
+        {name: 'SignaturePad loaded', check: ()=> typeof SignaturePad === 'function'},
+        {name: 'Buyer canvas exists', check: ()=> !!document.getElementById('sigComprador')},
+        {name: 'Seller canvas exists', check: ()=> !!document.getElementById('sigVendedor')},
+        {name: 'Buyer upload input exists', check: ()=> !!document.getElementById('uploadComprador')},
+        {name: 'Seller upload input exists', check: ()=> !!document.getElementById('uploadVendedor')},
+      ];
+      let passed = 0;
+      checks.forEach(c => {
+        try{
+          if(c.check()){
+            console.log('✅ ' + c.name); passed++;
+          }else{
+            console.error('❌ ' + c.name);
+          }
+        }catch(e){console.error('❌ ' + c.name + ' (error: '+e.message+')')}
+      });
+      console.log(`Diagnostics complete: ${passed}/${checks.length} passed.`);
+      return passed === checks.length;
+    };
+    
+    // Auto-run diagnostics on load
+    window.addEventListener('load', runDiagnostics);
+  </script>
+</body>
+</html>

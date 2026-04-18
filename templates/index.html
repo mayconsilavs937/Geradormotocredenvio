@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MotoCred - Gerador de Contrato de Compra e Venda</title>
+  <meta name="description" content="Gerador de contrato de compra e venda - MotoCred. Preencha os dados do cliente, capture assinaturas e gere um PDF profissional." />
+  <style>
+    :root{--brand:#0b6b6a;--accent:#c6863a;--muted:#6b6f76;--bg:#f6f7f8;--card:#ffffff;--maxw:980px}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    body{margin:0;background:linear-gradient(180deg,#f8fafb,#eef2f5);color:#1f2933}
+    .wrap{max-width:var(--maxw);margin:28px auto;padding:18px}
+    header{display:flex;gap:18px;align-items:center}
+    .logo{width:120px;height:120px;border-radius:14px;background:linear-gradient(180deg,rgba(11,107,106,0.06),rgba(198,134,58,0.03));display:flex;align-items:center;justify-content:center;padding:8px}
+    .logo img{max-width:100%;height:auto}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 8px 30px rgba(17,24,39,0.06)}
+    label{display:block;font-size:13px;color:#374151;margin-bottom:6px}
+    input[type=text],input[type=date],input[type=tel],textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e8eb;background:white}
+    .row{display:flex;gap:10px}
+    .small{width:120px}
+    .muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:10px;margin-top:12px}
+    .btn{border:0;padding:12px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--brand),var(--accent));color:white}
+    .btn-ghost{background:transparent;border:1px solid #e6e8eb}
+
+    /* Contract preview area */
+    .preview{overflow:auto;max-height:760px;padding:12px}
+    #contract{width:210mm;min-height:297mm;background:white;padding:28px;margin:0 auto;border:1px solid #f0f0f0;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    .contract-head{display:flex;align-items:center;gap:14px}
+    .company{font-weight:800;font-size:18px;color:var(--brand)}
+    .contract-section{margin-top:20px;}
+    .two-col{display:flex;gap:18px}
+    .sig-box{border:1px dashed #e6e6e6;padding:8px;border-radius:6px;text-align:center}
+    canvas{width:100%;height:120px;border-radius:6px;background:transparent}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}.logo{width:80px;height:80px}.preview{max-height:420px}}
+  .tooltip-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tooltip-btn::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 125%; /* Position above the button */
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #333;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    z-index: 10;
+}
+
+.tooltip-btn:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+h2, h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+h2 {
+    font-size: 20px;
+}
+
+h3 {
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo card">
+        <!-- Owner can replace logo.png with company logo -->
+        <img src="0100.jpg" alt="MotoCred" style="max-width:100%">
+      </div>
+      <div>
+        <h1>MotoCred — Gerador de Contrato de Compra e Venda</h1>
+        <p class="lead">Preencha os dados do cliente e do veículo. Capture assinaturas eletrônicas e gere um PDF pronto para impressão.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <form id="contractForm" action="/generate-pdf" method="POST">
+            <div class="card">
+              <h3>Dados do Cliente</h3>
+              <div style="display:grid;gap:8px;margin-top:8px">
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Nome completo</label>
+        <button class="tooltip-btn" data-tooltip="Preencha o nome completo do cliente como registrado no CPF.">?</button>
+    </div>
+                <input id="cliente_nome" name="cliente_nome" type="text" placeholder="Nome do comprador">
+
+                <div class="row">
+                  <div style="flex:1">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>CPF / CNPJ</label>
+        <button class="tooltip-btn" data-tooltip="Insira o CPF para pessoa física ou CNPJ para pessoa jurídica.">?</button>
+    </div>
+                    <input id="cliente_cpf" name="cliente_cpf" type="text" placeholder="000.000.000-00">
+                  </div>
+                  <div style="width:180px">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>Telefone</label>
+        <button class="tooltip-btn" data-tooltip="Número de telefone do cliente com DDD.">?</button>
+    </div>
+                    <input id="cliente_tel" name="cliente_tel" type="tel" placeholder="(11) 9xxxx-xxxx">
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Endereço</label>
+        <button class="tooltip-btn" data-tooltip="Endereço completo do cliente, incluindo rua, número, bairro, cidade e CEP.">?</button>
+    </div>
+                <input id="cliente_end" name="cliente_end" type="text" placeholder="Rua, número, bairro, cidade - UF">
+
+                <h3>Dados do veículo</h3>
+                <div class="row">
+                  <div style="flex:1">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>Marca / Modelo</label>
+        <button class="tooltip-btn" data-tooltip="Marca e modelo do veículo.">?</button>
+    </div>
+                    <input id="veic_modelo" name="veic_modelo" type="text" placeholder="Ex: Honda CG 125">
+                  </div>
+                  <div style="width:120px">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>Ano</label>
+        <button class="tooltip-btn" data-tooltip="Ano de fabricação do veículo.">?</button>
+    </div>
+                    <input id="veic_ano" name="veic_ano" type="text" placeholder="2020">
+                  </div>
+                </div>
+                <div class="row">
+                  <div style="flex:1">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>Placa</label>
+        <button class="tooltip-btn" data-tooltip="Placa do veículo.">?</button>
+    </div>
+                    <input id="veic_placa" name="veic_placa" type="text" placeholder="AAA0A00">
+                  </div>
+                  <div style="width:180px">
+                    <div style="display:flex;align-items:center;gap:4px">
+        <label>Valor (R$)</label>
+        <button class="tooltip-btn" data-tooltip="Valor de venda do veículo.">?</button>
+    </div>
+                    <input id="valor" name="valor" type="text" placeholder="3500.00">
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Data da venda</label>
+        <button class="tooltip-btn" data-tooltip="Data em que a venda foi realizada.">?</button>
+    </div>
+                <input id="data_venda" name="data_venda" type="date">
+
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Observações / condições</label>
+        <button class="tooltip-btn" data-tooltip="Quaisquer observações adicionais ou condições especiais da venda.">?</button>
+    </div>
+                <textarea id="obs" name="obs" rows="3" placeholder="Ex: pagamento à vista, garantia, etc."></textarea>
+
+                <h3>Dados da Empresa (preencha ou edite)</h3>
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Nome da empresa / proprietário</label>
+        <button class="tooltip-btn" data-tooltip="Nome da empresa ou do proprietário da loja.">?</button>
+    </div>
+                <input id="empres-nome" name="empres_nome" type="text" value="MotoCred Veículos - CNPJ: 55.399.053/0001-19">
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Endereço (empresa)</label>
+        <button class="tooltip-btn" data-tooltip="Endereço completo da loja.">?</button>
+    </div>
+                <input id="empresa_end" name="empresa_end" type="text" value="AV NEVALDO ROCHA 2615, Alecrim, 59032-445">
+                <div style="display:flex;align-items:center;gap:4px">
+        <label>Telefone (empresa)</label>
+        <button class="tooltip-btn" data-tooltip="Telefone de contato da loja.">?</button>
+    </div>
+                <input id="empresa_tel" name="empresa_tel" type="text" value="(11) 95555-5555">
+              </div>
+
+              <div class="actions">
+                <button type="button" class="btn btn-primary" id="btnFill">Preencher contrato</button>
+                <button type="button" class="btn btn-ghost" id="btnClear">Limpar formulário</button>
+                <button type="submit" class="btn btn-ghost" id="btnSaveClient" formmethod="POST" formaction="/save-client-csv">Salvar cliente (CSV)</button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <h3>Assinaturas</h3>
+              <div style="display:grid;gap:10px">
+                <div>
+                  <label>Assinatura do comprador</label>
+                  <div class="sig-box"><canvas id="sigComprador"></canvas></div>
+                  <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn btn-ghost" id="clearComprador">Limpar</button><button type="button" class="btn btn-ghost" id="undoComprador">Desfazer</button></div>
+                  <input type="hidden" id="signature_comprador" name="signature_comprador">
+                </div>
+                <div>
+                  <label>Assinatura do vendedor / representante</label>
+                  <div class="sig-box"><canvas id="sigVendedor"></canvas></div>
+                  <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn btn-ghost" id="clearVendedor">Limpar</button><button type="button" class="btn btn-ghost" id="undoVendedor">Desfazer</button></div>
+                  <input type="hidden" id="signature_vendedor" name="signature_vendedor">
+                </div>
+              </div>
+              <div style="margin-top:10px;color:var(--muted);font-size:13px">Dica: assine usando o mouse (desktop) ou o dedo / caneta (celular). As assinaturas serão inseridas no PDF.</div>
+            </div>
+          </form>
+
+      </div>
+
+      <div>
+        <div class="card preview">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3>Pré-visualização do contrato</h3>
+            <div class="muted">PDF profissional pronto para assinatura</div>
+          </div>
+
+          <div id="contract" class="contract" aria-live="polite">
+            <div class="contract-head">
+              <img src="0100.jpg" alt="MotoCred" style="max-width:100px; margin-bottom: 10px;">
+              <div>
+                <div class="company" id="contr_empresa">MotoCred Veículos</div>
+                <div class="small-muted" id="contr_end">Rua Exemplo, 123 - Cidade - UF</div>
+                <div class="small-muted" id="contr_tel">Tel: (11) 95555-5555</div>
+              </div>
+            </div>
+
+            <div class="contract-section">
+              <h2 style="margin:6px 0;">Contrato de Compra e Venda</h2>
+              <p class="small-muted">Pelo presente instrumento particular de compra e venda, as partes abaixo identificadas ajustam e contratam o que segue:</p>
+
+              <div class="contract-section two-col">
+                <div style="flex:1">
+                  <strong>Vendedor / Empresa:</strong>
+                  <div id="c_vendedor">MotoCred Veículos</div>
+                  <div id="c_vend_end" class="small-muted">Rua Exemplo, 123 - Cidade - UF</div>
+                </div>
+                <div style="flex:1">
+                  <strong>Comprador:</strong>
+                  <div id="c_comprador">[Nome do comprador]</div>
+                  <div id="c_compr_end" class="small-muted">[Endereço do comprador]</div>
+                </div>
+              </div>
+
+              <div class="contract-section">
+                <strong>Dados do veículo:</strong>
+                <div id="c_veiculo" class="small-muted">[Marca/Modelo] — Ano: [Ano] — Placa: [Placa]</div>
+              </div>
+
+              <div class="contract-section">
+                <strong>Valor da venda:</strong>
+                <div id="c_valor" style="font-size:18px;font-weight:700;color:var(--brand)">R$ [valor]</div>
+              </div>
+
+              <div class="contract-section">
+                <strong>Condições e observações:</strong>
+                <div id="c_obs" class="small-muted">[Observações]</div>
+              </div>
+
+              <div class="contract-section" style="margin-top:28px">
+                <div style="display:flex;gap:18px;align-items:flex-start">
+                  <div style="flex:1">
+                    <div class="small-muted">Assinatura do comprador</div>
+                    <div id="imgComprador" style="height:120px;border:1px solid #f0f0f0;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#fafafa"></div>
+                  </div>
+                  <div style="flex:1">
+                    <div class="small-muted">Assinatura do vendedor</div>
+                    <div id="imgVendedor" style="height:120px;border:1px solid #f0f0f0;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#fafafa"></div>
+                  </div>
+                </div>
+
+                <div style="margin-top:18px;font-size:12px;color:var(--muted)">Declaro que recebi o veículo descrito, nas condições acima, e que concordo com os termos deste contrato.</div>
+              </div>
+
+              <div style="margin-top:20px;font-size:12px;color:var(--muted)">Documento gerado eletronicamente por MotoCred — em: <span id="c_gen_date">[data]</span></div>
+            </div>
+
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+            <button class="btn btn-ghost" id="btnPreview">Atualizar pré-visualização</button>
+            <button type="submit" class="btn btn-primary" id="btnPdf">Gerar PDF</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <footer>Documento gerado por MotoCred. Verifique sempre os dados antes de assinar. Uso responsável.</footer>
+  </div>
+
+  <!-- External libraries (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/5.1.1/signature_pad.umd.min.js"></script>
+
+  <script>
+    // Helper: format date YYYY-MM-DD to DD/MM/YYYY without timezone shift
+    function formatInputDate(dStr) {
+      if(!dStr) return '';
+      const parts = dStr.split('-');
+      if(parts.length !== 3) return dStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    // Helper: get current date and time in PT-BR format
+    function getCurrentDateTime() {
+      const now = new Date();
+      return now.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    // Helper: format currency
+    function formatCurrency(v){
+      try{v = v.toString().replace(/[^0-9.,]/g,'').replace(',','.');
+        let n = parseFloat(v);
+        if(isNaN(n)) return 'R$ 0,00';
+        return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      }catch(e){return v}
+    }
+
+    // Initialize signature pads
+    function initSignature(id){
+      const canvas = document.getElementById(id);
+      // set size based on CSS pixels & devicePixelRatio
+      function resize(){
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = 120 * ratio; // fixed height
+        canvas.getContext('2d').scale(ratio, ratio);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      const pad = new SignaturePad(canvas, {penColor:'#111',minWidth:0.8,maxWidth:2.5});
+      return {pad,canvas,resize};
+    }
+
+    const compr = initSignature('sigComprador');
+    const vend = initSignature('sigVendedor');
+
+    document.getElementById('clearComprador').addEventListener('click', ()=>compr.pad.clear());
+    document.getElementById('undoComprador').addEventListener('click', ()=>compr.pad.undo());
+    document.getElementById('clearVendedor').addEventListener('click', ()=>vend.pad.clear());
+    document.getElementById('undoVendedor').addEventListener('click', ()=>vend.pad.undo());
+
+    function fillContract(){
+      const nome = document.getElementById('cliente_nome').value || '[Nome do comprador]';
+      const cpf = document.getElementById('cliente_cpf').value || '';
+      const tel = document.getElementById('cliente_tel').value || '';
+      const end = document.getElementById('cliente_end').value || '[Endereço do comprador]';
+      const modelo = document.getElementById('veic_modelo').value || '[Marca/Modelo]';
+      const ano = document.getElementById('veic_ano').value || '[Ano]';
+      const placa = document.getElementById('veic_placa').value || '[Placa]';
+      const valor = formatCurrency(document.getElementById('valor').value || '0');
+      const dataVendaRaw = document.getElementById('data_venda').value || new Date().toISOString().slice(0,10);
+      const obs = document.getElementById('obs').value || 'Sem observações.';
+
+      document.getElementById('c_comprador').textContent = nome + (cpf ? ' — CPF/CNPJ: ' + cpf : '');
+      document.getElementById('c_compr_end').textContent = end + (tel ? ' — Tel: ' + tel : '');
+      document.getElementById('c_veiculo').textContent = modelo + ' — Ano: ' + ano + ' — Placa: ' + placa;
+      document.getElementById('c_valor').textContent = valor;
+      document.getElementById('c_obs').textContent = obs;
+      
+      // Corrigindo a exibição da data de venda e data de geração
+      document.getElementById('c_data').textContent = formatInputDate(dataVendaRaw);
+      document.getElementById('c_gen_date').textContent = getCurrentDateTime();
+
+      // company fields
+      const en = document.getElementById('empres-nome').value || 'MotoCred Veículos';
+      const ee = document.getElementById('empresa_end').value || ''; // Get company address
+      const et = document.getElementById('empresa_tel').value || ''; // Get company phone
+
+      document.getElementById('contr_empresa').textContent = en;
+      document.getElementById('c_vendedor').textContent = en;
+      document.getElementById('contr_end').textContent = ee; // Use company address
+      document.getElementById('contr_tel').textContent = 'Tel: ' + et; // Use company phone
+      document.getElementById('c_vend_end').textContent = ee; // Also set for c_vend_end
+
+      // signatures: show thumbnails in preview
+      const imgCompr = document.getElementById('imgComprador');
+      const imgVend = document.getElementById('imgVendedor');
+      imgCompr.innerHTML = '';
+      imgVend.innerHTML = '';
+      if(!compr.pad.isEmpty()){
+        const url = compr.pad.toDataURL('image/png');
+        const im = document.createElement('img'); im.src = url; im.style.maxHeight='100%'; im.style.maxWidth='100%'; imgCompr.appendChild(im);
+      }else{imgCompr.innerHTML = '<div class="small-muted">(sem assinatura)</div>'}
+      if(!vend.pad.isEmpty()){
+        const url2 = vend.pad.toDataURL('image/png');
+        const im2 = document.createElement('img'); im2.src = url2; im2.style.maxHeight='100%'; im2.style.maxWidth='100%'; imgVend.appendChild(im2);
+      }else{imgVend.innerHTML = '<div class="small-muted">(sem assinatura)</div>'}
+    }
+
+    document.getElementById('contractForm').addEventListener('submit', ()=>{
+      document.getElementById('signature_comprador').value = compr.pad.isEmpty() ? '' : compr.pad.toDataURL('image/png');
+      document.getElementById('signature_vendedor').value = vend.pad.isEmpty() ? '' : vend.pad.toDataURL('image/png');
+    });
+
+    document.getElementById('btnFill').addEventListener('click', ()=>{fillContract();alert('Contrato preenchido. Verifique a pré-visualização antes de gerar o PDF.');});
+    document.getElementById('btnPreview').addEventListener('click', fillContract);
+
+    document.getElementById('btnClear').addEventListener('click', ()=>{
+      if(!confirm('Limpar todos os campos?')) return;
+      document.getElementById('contractForm').reset();
+      compr.pad.clear();
+      vend.pad.clear();
+      fillContract();
+    });
+
+    // Save client simple CSV (download)
+    document.getElementById('btnSaveClient').addEventListener('click', ()=>{
+      const nome = document.getElementById('cliente_nome').value || '';
+      const cpf = document.getElementById('cliente_cpf').value || '';
+      const tel = document.getElementById('cliente_tel').value || '';
+      const end = document.getElementById('cliente_end').value || '';
+      const row = [nome,cpf,tel,end].map(v=>'"'+(v.replaceAll('"','""'))+'"').join(',');
+      const csv = 'nome,cpf,telefone,endereco\n'+row;
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = (nome||'cliente') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('contractForm').addEventListener('submit', (event) => {
+      // Preenche os campos de assinatura ocultos com os dados base64
+      document.getElementById('signature_comprador').value = compr.pad.toDataURL('image/png');
+      document.getElementById('signature_vendedor').value = vend.pad.toDataURL('image/png');
+    });
+
+    document.getElementById('btnPdf').addEventListener('click', async () => {
+      // Aciona o envio do formulário para a rota /generate-pdf
+      document.getElementById('contractForm').submit();
+    });
+
+    // Remove a lógica de geração de PDF do lado do cliente
+    // document.getElementById('btnPdf').addEventListener('click', async ()=>{
+    //   fillContract();
+      const contractEl = document.getElementById('contract');
+      const { jsPDF } = window.jspdf;
+
+      // Temporarily hide scrollbars for screenshot
+      contractEl.style.overflow = 'visible';
+      contractEl.style.maxHeight = 'none';
+
+      const canvas = await html2canvas(contractEl, {
+        scale: 2, // Increase scale for better quality
+        useCORS: true, // Enable CORS if images are loaded from external sources
+      });
+
+      contractEl.style.overflow = 'auto'; // Restore scrollbars
+      contractEl.style.maxHeight = '760px'; // Restore max height
+
